@@ -1,0 +1,1 @@
+ffmpeg -i myolegs32_standing_v2(cma-es)_f1_3.041724431777661_res1_front_view.mp4 -vf "fps=30" -c:v libx264 -crf 18 -c:a copy output_side.mp4

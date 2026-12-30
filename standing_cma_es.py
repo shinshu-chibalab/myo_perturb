@@ -1,4 +1,5 @@
 import numpy as np
+import inspect
 from optim.cma_es import CMA_ES
 from render.render import render_video
 from controller.Standing_Controller import standing_controller
@@ -8,15 +9,21 @@ from x0_myolegs32 import *
 
 if __name__ == "__main__":
 
-    model_path = "myo_sim\models\leg\myolegs32.xml"
-    model_name = "myolegs32_standing_v2(cma-es)"
-    muscles = myolegs32_v2
+    # model_path = "myo_sim\models\leg\myolegs26_v1.xml"
+    # model_path = "myo_sim\models\leg\myolegs32_v1.xml"
+    # model_path = "myo_sim\models\leg\myolegs32_perturb.xml"
+    model_path = "myo_sim\models\leg\myolegs32_perturb_xz.xml"
+    # model_name = "myolegs26_standing_v11(cma-es)"
+    model_name = "myolegs32_standing_v67(cma-es)"
+    # model_name = "myolegs32_perturb_xz_v45_rps(cma-es)"
+    # muscles = myolegs26_v0
+    muscles = myolegs32_v19
 
-    sim_steps = 1000
-    sigma0 = 0.03
+    sim_steps = 3000
+    sigma0 = 0.01
     popsize = 112
-    maxiter = 1000
-    delay_time = 0.20
+    maxiter = 10000
+    delay_time = 0.10
     noise_std = 0.00
     n_jobs = 56
     symmetry = True
@@ -50,6 +57,7 @@ if __name__ == "__main__":
         f"model_path: {model_path}\n"
         f"model_name: {model_name}\n"
         f"sim_steps:  {sim_steps}\n"
+        f"sigma0:     {sigma0}\n"
         f"popsize:    {popsize}\n"
         f"maxiter:    {maxiter}\n"
         f"delay_time: {delay_time}\n"
@@ -57,6 +65,10 @@ if __name__ == "__main__":
         f"n_jobs:     {n_jobs}\n"
         f"symmetry:   {symmetry}\n"
     )
+
+    print("===== Controller source code =====")
+    print(inspect.getsource(evaluator))
+    print("==================================")
 
     cameras = ["front_view", "side_view"]
 
@@ -70,6 +82,34 @@ if __name__ == "__main__":
         opt_name = f"{fit_text}_res{i}"
 
         for camera in cameras:
+            # render_video(
+            #     model_path=model_path,
+            #     x=params,
+            #     muscles=muscles,
+            #     controller=controller,
+            #     sim_steps=sim_steps,
+            #     model_name=model_name,
+            #     delay_time=delay_time,
+            #     noise_std=noise_std,
+            #     camera=camera,
+            #     opt_name=opt_name,
+            #     vector="front"
+            # )
+
+            # render_video(
+            #     model_path=model_path,
+            #     x=params,
+            #     muscles=muscles,
+            #     controller=controller,
+            #     sim_steps=sim_steps,
+            #     model_name=model_name,
+            #     delay_time=delay_time,
+            #     noise_std=noise_std,
+            #     camera=camera,
+            #     opt_name=opt_name,
+            #     vector="back"
+            # )
+
             render_video(
                 model_path=model_path,
                 x=params,
@@ -81,6 +121,7 @@ if __name__ == "__main__":
                 noise_std=noise_std,
                 camera=camera,
                 opt_name=opt_name,
+                vector="None"
             )
 
         print(f"\n[Solution {i}]")

@@ -19,7 +19,7 @@ def _init_worker_safe(*args):
 class CMA_ES(OptimizerBase):
     def __init__(self, model_path, muscles, controller, evaluator, sim_steps, model_name):
         self.model_path = model_path
-        self.model = MjModel.from_xml_path(model_path)  # メインプロセスでも一度ロードして情報取得
+        self.model = MjModel.from_xml_path(model_path)
         self.muscles = muscles
         self.actuator_ids = [self.model.actuator(m).id for m in muscles]
         self.length_range = self.model.actuator_lengthrange[self.actuator_ids]

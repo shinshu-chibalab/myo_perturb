@@ -1,4 +1,5 @@
 import numpy as np
+import signal
 import random
 from deap import base, creator, tools, algorithms
 from functools import partial
@@ -13,6 +14,10 @@ from simulation.worker import run_simulation_worker, _init_worker
 from render.plot_cost import plot_cost_history
 from render.plot_pareto import plot_pareto_front, plot_pareto_front_hist
 from render.render import render_video
+
+def _init_worker_safe(*args):
+    signal.signal(signal.SIGINT, signal.SIG_IGN)  # Ignore SIGINT in worker processes
+    _init_worker(*args)  # Call the original initializer
 
 class GA(OptimizerBase):
     def __init__(self, model_path, muscles, controller, evaluator, sim_steps, model_name):
@@ -127,7 +132,7 @@ class GA(OptimizerBase):
         # ===== multiprocessing =====
         pool = Pool(
             processes=n_jobs,
-            initializer=_init_worker,
+            initializer=_init_worker_safe,
             initargs=(
                 self.model_path,
                 self.muscles,
@@ -170,13 +175,17 @@ class GA(OptimizerBase):
 
         pop = pop_x0 + pop_random + pop_local
 
-        fitnesses = toolbox.map(toolbox.evaluate, pop)
-
-        for ind, fit in zip(pop, fitnesses):
-            ind.fitness.values = fit
+        interrupted = False
+        initial_evaluation_completed = False
 
         # ===== evolution =====
         try:
+            fitnesses = toolbox.map(toolbox.evaluate, pop)
+
+            for ind, fit in zip(pop, fitnesses):
+                ind.fitness.values = fit
+
+            initial_evaluation_completed = True
 
             for gen in range(maxiter):
 
@@ -219,11 +228,27 @@ class GA(OptimizerBase):
 
         except KeyboardInterrupt:
 
+            interrupted = True
+
             print("\nOptimization interrupted by user")
 
         finally:
-            pool.close()
+
+            if interrupted:
+                pool.terminate()
+
+            else:
+                pool.close()
+
             pool.join()
+
+        if not initial_evaluation_completed:
+
+            raise RuntimeError(
+                "Optimization was interrupted before "
+                "the initial population evaluation completed."
+            )
+
 
         # ===== best solution =====
         best = tools.selBest(pop, 1)[0]

@@ -82,6 +82,10 @@ SLOW_TWITCH_RATIO = {
     "ercspn": 0.600,
     "intobl": 0.560,
     "extobl": 0.580,
+
+    "glut_max": 0.550,
+    "rect_fem": 0.387,
+    "tib_ant": 0.721,
 }
 
 
@@ -354,7 +358,7 @@ def get_left_muscles(muscle_data):
 
 if __name__ == "__main__":
 
-    model = MjModel.from_xml_path("myo_sim/models/leg/myolegs32.xml")
+    model = MjModel.from_xml_path("myo_sim/models/gait10dof24musc/gait10dof24musc.xml")
     data = MjData(model)
 
     muscle_data = create_muscle_data(
